@@ -97,6 +97,7 @@
 | `python -m graph.doc_index__graph` | 生成"文档索引卡"（特征明文 + 概括 + 关键事实） |
 | `python -m scan.scanner_entrance__scan` | 无界面批量扫描 `input/` |
 | `python -m scan.benchmark_ocr__scan`、`python -m infra.monitor__infra` | OCR 压测、性能采样 |
+| `python -m unittest discover -s tests -t .` | **单元测试**（39 个用例，只测不依赖数据库/OCR 的纯逻辑，约 0.6 秒跑完） |
 
 > 也可以直接按文件路径跑（每个可独立运行的入口都带 bootstrap 头，会把仓库根放回 `sys.path`）：
 > `.\.venv\Scripts\python.exe scan\scanner_entrance__scan.py`。
@@ -133,8 +134,12 @@
 | `torch` | 2.13.0 | sentence-transformers 的运行时 |
 | `psutil` | 7.2.2 | 性能采样（内存/进程） |
 
-> 仓库暂未提供 `requirements.txt`。上面这些版本是本机验证过的组合，可直接按版本安装；
-> 也可以只装你需要的部分（例如不用向量检索就可以省掉 `sentence-transformers` + `torch`）。
+> 直接依赖已落成 **`requirements.txt`**（只列代码直接 import 的包，版本与上表一致）：
+> ```powershell
+> .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+> ```
+> 可以只装你需要的部分（例如不用向量检索就省掉 `sentence-transformers` + `torch`；
+> 没有 NVIDIA GPU 就把 `paddlepaddle-gpu` 换成 `paddlepaddle`，但会非常慢）。
 > `.docx` 与 `.xlsx` 的读取**不依赖** `python-docx`/`xlrd`，走标准库 XML 解析。
 
 ### 3. 外部服务与密钥（按需，全部可关）
@@ -155,10 +160,9 @@
 ## 三、快速开始
 
 ```powershell
-# 1) 建虚拟环境并装依赖（版本见上表）
+# 1) 建虚拟环境并装依赖
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install PySide6 psycopg2-binary paddlepaddle-gpu paddleocr `
-    PyMuPDF openpyxl pandas cryptography python-dotenv requests psutil
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
 # 2) 配置 .env（从模板复制，按需填写）
 #    至少要填：POSTGRES_ADMIN_PASSWORD（管理员，用于建库/建表）
@@ -237,8 +241,10 @@ Copy-Item .env.example .env
 │   ├─ project_audit__infra.py          项目体检
 │   └─ sample_corpus__infra.py、monitor__infra.py
 ├─ init_db.sql                         建库/建表/权限种子（口令只留 __APP_DB_PASS__ 占位符）
+├─ requirements.txt                    直接依赖清单（本机实测版本）
 ├─ .env.example                        配置模板（口令一律 your_*_here 占位符）
 ├─ launch_table.bat                    双击启动（调 ui\table__ui.py）
+├─ tests/                              单元测试（39 例：子进程静默/口令注入/规则闸/合同口径/AI 边界/结构体检）
 ├─ docs/                               设计说明书
 ├─ sample_docs/                        合成样例语料（本地测试用，默认不入库）
 ├─ hub/                                脱敏产物（AI 唯一可读根）
