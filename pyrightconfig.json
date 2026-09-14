@@ -1,0 +1,17 @@
+{
+  "include": [
+    "ui", "scan", "desens", "l1", "graph", "rag", "ai", "infra", "tests"
+  ],
+  "exclude": [
+    "**/__pycache__", "logs", "hub", "input", "output", "workspaces",
+    "sample_docs", "build", "dist"
+  ],
+  "extraPaths": ["."],
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.13",
+  "typeCheckingMode": "basic",
+  "reportMissingImports": "warning",
+  "reportMissingModuleSource": "none",
+  "reportUnusedImport": "none"
+}
